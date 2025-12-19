@@ -1,30 +1,55 @@
-<h1>Каталог CineBoard</h1>
+{% extends 'base.html' %}
 
-{% if user.is_authenticated %}
-    <p>Привет, {{ user.username }}! <a href="{% url 'logout' %}">Выйти</a></p>
-    <a href="{% url 'add_movie' %}">➕ Добавить фильм</a>
-{% else %}
-    <a href="{% url 'login' %}">Войти</a> | <a href="{% url 'register' %}">Регистрация</a>
-{% endif %}
+{% block content %}
 
-<hr>
-
-<form method="get">
-    <input type="text" name="q" placeholder="Поиск фильма...">
-    <button>Найти</button>
-</form>
-
-<hr>
-
-{% for movie in movies %}
-    <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
-        <h2>{{ movie.title }} <small>({{ movie.release_date }})</small></h2>
-        <p><b>Жанр:</b> {{ movie.genre }} | <b>Рейтинг:</b> {{ movie.rating }}</p>
-        <p>{{ movie.description }}</p>
-        <p><b>Теги:</b> {% for tag in movie.tags.all %} {{ tag.name }} {% endfor %}</p>
-        
-        <a href="{% url 'delete_movie' movie.pk %}">❌ Удалить</a>
+<div class="row justify-content-center mb-5">
+    <div class="col-md-8">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-lg" placeholder="Найти фильм..." value="{{ request.GET.q|default:'' }}">
+            <button class="btn btn-primary btn-lg px-4"><i class="bi bi-search"></i></button>
+        </form>
     </div>
-{% empty %}
-    <p>Фильмов пока нет.</p>
-{% endfor %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for movie in movies %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h4 class="card-title fw-bold text-primary">{{ movie.title }}</h4>
+                    <span class="badge bg-warning text-dark">★ {{ movie.rating }}</span>
+                </div>
+                
+                <h6 class="card-subtitle mb-3 text-muted">
+                    <i class="bi bi-calendar"></i> {{ movie.release_date|date:"Y" }} 
+                    | {{ movie.genre }}
+                </h6>
+                
+                <p class="card-text text-truncate-3" style="color: #aaa;">
+                    {{ movie.description|truncatewords:20 }}
+                </p>
+
+                <div class="mb-3">
+                    {% for tag in movie.tags.all %}
+                        <span class="badge bg-secondary fw-normal">#{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-auto pt-3 border-top border-secondary">
+                    <a href="{% url 'delete_movie' movie.pk %}" class="text-danger float-end" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h3 class="text-muted">Ничего не найдено 🍿</h3>
+        <p>Попробуйте изменить запрос или добавьте первый фильм.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
